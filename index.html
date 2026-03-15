@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura Bank | Dijital İtibar Ölçer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Space+Grotesk:wght@300;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Space Grotesk', 'sans-serif'],
+                        marker: ['Permanent Marker', 'cursive'],
+                    },
+                    colors: {
+                        aura: {
+                            neon: '#CCFF00',
+                            pink: '#FF007A',
+                            blue: '#00F0FF',
+                            black: '#080808'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        @keyframes bg-slide {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .animated-bg {
+            background: linear-gradient(-45deg, #080808, #1a1a1a, #0d0d0d, #000);
+            background-size: 400% 400%;
+            animation: bg-slide 15s ease infinite;
+        }
+        
+        .brutalist-card {
+            border: 4px solid white;
+            box-shadow: 10px 10px 0px 0px #CCFF00;
+        }
+        
+        .cursor-eye {
+            pointer-events: none;
+            position: fixed;
+            z-index: 9999;
+            transition: transform 0.1s ease-out;
+        }
+
+        @keyframes scream {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.2) rotate(5deg); }
+            75% { transform: scale(0.9) rotate(-5deg); }
+        }
+        .scream-text { animation: scream 0.2s infinite; }
+
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+        .money {
+            position: fixed;
+            pointer-events: none;
+            z-index: 100;
+            animation: fall 3s linear forwards;
+        }
+
+        .loading-bar-inner {
+            transition: width 0.5s cubic-bezier(0.1, 0.7, 1.0, 0.1);
+        }
+
+        ::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="animated-bg text-white font-sans min-h-screen overflow-x-hidden flex flex-col items-center justify-center p-4">
+
+    <!-- İmleç Takip Eden Göz -->
+    <div id="eye" class="cursor-eye hidden md:block">
+        <div class="bg-white rounded-full w-8 h-8 flex items-center justify-center border-2 border-black">
+            <div id="pupil" class="bg-black rounded-full w-3 h-3 transition-all duration-75"></div>
+        </div>
+    </div>
+
+    <!-- Üst Bar -->
+    <div class="fixed top-0 w-full bg-aura-neon text-black p-2 font-black uppercase text-[10px] tracking-widest text-center z-50">
+        UYARI: AURA SEVİYESİ KRİTİK SEVİYEYE DÜŞEBİLİR • KREDİ ÇEKMEYİN • SLAY OR DIE • 2024 VIBE CHECK
+    </div>
+
+    <!-- Money Canvas Container -->
+    <div id="money-container" class="fixed inset-0 pointer-events-none z-[60]"></div>
+
+    <!-- Main Container -->
+    <div class="max-w-2xl w-full text-center space-y-10 relative">
+        
+        <!-- Intro Section -->
+        <div id="intro" class="space-y-6">
+            <div class="inline-block bg-aura-pink p-4 -rotate-3 brutalist-card">
+                <h1 class="font-marker text-4xl md:text-6xl uppercase tracking-tighter">AURA BANK</h1>
+            </div>
+            
+            <p class="text-xl font-bold italic opacity-80">
+                "Cebinde para yoksa önemli değil, ama aura yoksa bitmişsin kanka."
+            </p>
+
+            <div class="bg-white text-black p-8 brutalist-card relative">
+                <div class="absolute -top-4 -right-4 bg-black text-white px-3 py-1 font-black text-xs rotate-6">DİKKAT!</div>
+                <h2 class="text-2xl font-black uppercase mb-4">Aura Cüzdanını Bağla</h2>
+                <p class="text-sm mb-6 opacity-60">Aşağıdaki düğmeye parmağını koy ve dijital itibarını sisteme yükle.</p>
+                
+                <button id="scan-trigger" class="w-full bg-aura-neon p-6 border-4 border-black text-2xl font-black uppercase shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] active:translate-x-1 active:translate-y-1 active:shadow-none transition-all">
+                    TARAMAYI BAŞLAT 👁️
+                </button>
+            </div>
+        </div>
+
+        <!-- Loading Section (Hidden) -->
+        <div id="loading" class="hidden space-y-12">
+            <div class="text-9xl mb-4">🌀</div>
+            <div class="space-y-4">
+                <h3 id="loading-msg" class="text-2xl font-black italic text-aura-neon uppercase">Sosyal medya geçmişin taranıyor...</h3>
+                <div class="w-full h-12 bg-gray-800 border-4 border-white p-1">
+                    <div id="bar" class="h-full bg-aura-pink w-0 loading-bar-inner"></div>
+                </div>
+                <p class="text-[10px] uppercase opacity-40">Veriler CIA ve Mahalle bakkalı ile paylaşılmıyor.</p>
+            </div>
+        </div>
+
+        <!-- Result Section (Hidden) -->
+        <div id="result" class="hidden space-y-8 animate-in zoom-in duration-500">
+            <div id="result-box" class="p-10 border-8 border-white bg-black text-white relative">
+                <div id="result-emoji" class="text-9xl mb-6">🤡</div>
+                <h2 id="status-title" class="text-5xl font-black uppercase mb-2">AURA FAKİRİ</h2>
+                <div id="aura-points" class="text-aura-neon text-6xl font-black mb-6">-%450</div>
+                
+                <div class="bg-aura-pink text-white p-4 mb-8 font-bold italic">
+                    AI Yorumu: <span id="ai-roast">"Kanka bu aura ile ekmek almaya bile gidemezsin. Acilen bir kişilik satın almalısın."</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="border-2 border-white p-4">
+                        <div class="text-[10px] uppercase opacity-50">Rizz Skoru</div>
+                        <div id="rizz-val" class="text-2xl font-black text-aura-blue">0/10</div>
+                    </div>
+                    <div class="border-2 border-white p-4">
+                        <div class="text-[10px] uppercase opacity-50">Gelecek Durumu</div>
+                        <div id="future-val" class="text-2xl font-black text-aura-neon">PARLAK DEĞİL</div>
+                    </div>
+                </div>
+            </div>
+
+            <button id="credit-btn" class="w-full bg-white text-black p-5 font-black text-xl brutalist-card hover:bg-aura-neon transition-colors uppercase">
+                KREDİ ÇEK (BORÇ BATAĞI) 💸
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        const eye = document.getElementById('eye');
+        const pupil = document.getElementById('pupil');
+        const trigger = document.getElementById('scan-trigger');
+        const creditBtn = document.getElementById('credit-btn');
+        const intro = document.getElementById('intro');
+        const loading = document.getElementById('loading');
+        const result = document.getElementById('result');
+        const bar = document.getElementById('bar');
+        const loadingMsg = document.getElementById('loading-msg');
+        const moneyContainer = document.getElementById('money-container');
+
+        // İmleç Takibi
+        document.addEventListener('mousemove', (e) => {
+            eye.style.left = e.clientX - 16 + 'px';
+            eye.style.top = e.clientY - 16 + 'px';
+            
+            const rect = eye.getBoundingClientRect();
+            const x = (e.clientX - rect.left) / rect.width;
+            const y = (e.clientY - rect.top) / rect.height;
+            
+            pupil.style.transform = `translate(${(x - 0.5) * 10}px, ${(y - 0.5) * 10}px)`;
+        });
+
+        const messages = [
+            "İnstagram arşivin temizleniyor...",
+            "Eski sevgilinin profiline bakma sıklığın hesaplanıyor...",
+            "Karakterin yükleniyor (hata: dosya çok küçük)...",
+            "Aura borçların yapılandırılıyor...",
+            "Rizz seviyen kalibre ediliyor...",
+            "Sonuçlar noter huzurunda açılıyor..."
+        ];
+
+        const outcomes = [
+            { title: "AURA MİLYONERİ", points: "+1,000,000", emoji: "💎", roast: "Sen bu dünyaya fazla gelmişsin. Odanın ışığını açmana gerek yok, auran yetiyor.", rizz: "∞/10", future: "ZİRVESİN", color: "#CCFF00" },
+            { title: "NPC ENERJİSİ", points: "+12", emoji: "🚶", roast: "Kalabalıkta kaybolma hızın ışık hızından daha fazla. Biraz 'main character' takıl.", rizz: "3/10", future: "STABİL", color: "#FFFFFF" },
+            { title: "AURA FAKİRİ", points: "-45,000", emoji: "🤡", roast: "Kanka senin auran eksiye düşmüş. Acilen birine selam verip aura dilenmen lazım.", rizz: "-2/10", future: "KARANLIK", color: "#FF007A" },
+            { title: "SLAYER", points: "+500K", emoji: "🔥", roast: "Duruşunla odayı ısıtıyorsun. No cap, gerçek bir vibesın.", rizz: "9.5/10", future: "PATLIYOR", color: "#00F0FF" },
+            { title: "DELÜZYONEL", points: "ERR-404", emoji: "🫠", roast: "Kendi dünyanda yaşıyorsun ve auran sadece sana görünüyor. İlginç bir vaka.", rizz: "?/10", future: "BELİRSİZ", color: "#FFD700" }
+        ];
+
+        function createMoney() {
+            const symbols = ['💵', '💸', '💰', '🤑', '💎', 'CASH'];
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const el = document.createElement('div');
+                    el.className = 'money text-4xl';
+                    el.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+                    el.style.left = Math.random() * 100 + 'vw';
+                    el.style.fontSize = (Math.random() * 40 + 20) + 'px';
+                    el.style.animationDuration = (Math.random() * 2 + 1) + 's';
+                    moneyContainer.appendChild(el);
+                    
+                    // Elementi temizle
+                    setTimeout(() => el.remove(), 3000);
+                }, i * 50);
+            }
+        }
+
+        trigger.addEventListener('click', () => {
+            intro.classList.add('hidden');
+            loading.classList.remove('hidden');
+            
+            let p = 0;
+            let mIdx = 0;
+            
+            const interval = setInterval(() => {
+                p += Math.random() * 15;
+                if (p > 100) p = 100;
+                bar.style.width = p + '%';
+                
+                if(p % 20 < 5) {
+                    mIdx = (mIdx + 1) % messages.length;
+                    loadingMsg.innerText = messages[mIdx];
+                }
+
+                if (p >= 100) {
+                    clearInterval(interval);
+                    setTimeout(showResult, 800);
+                }
+            }, 300);
+        });
+
+        creditBtn.addEventListener('click', () => {
+            // Para yağmurunu başlat
+            createMoney();
+            creditBtn.innerText = "BORÇLAR YÜKLENİYOR...";
+            creditBtn.classList.add('scream-text');
+            
+            // 3 saniye sonra başa sar
+            setTimeout(() => {
+                location.reload();
+            }, 3000);
+        });
+
+        function showResult() {
+            loading.classList.add('hidden');
+            result.classList.remove('hidden');
+            
+            const res = outcomes[Math.floor(Math.random() * outcomes.length)];
+            
+            document.getElementById('status-title').innerText = res.title;
+            document.getElementById('aura-points').innerText = res.points;
+            document.getElementById('result-emoji').innerText = res.emoji;
+            document.getElementById('ai-roast').innerText = res.roast;
+            document.getElementById('rizz-val').innerText = res.rizz;
+            document.getElementById('future-val').innerText = res.future;
+            document.getElementById('result-box').style.borderColor = res.color;
+            document.getElementById('aura-points').style.color = res.color;
+
+            if(res.points.includes('-')) {
+                document.getElementById('result-box').classList.add('scream-text');
+            }
+        }
+    </script>
+</body>
+</html>
